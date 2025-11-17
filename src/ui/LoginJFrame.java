@@ -1,17 +1,17 @@
 package ui;
+import cn.hutool.core.io.FileUtil;
 import domain.User;
 import util.CodeUtil;
 import javax.swing.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.ArrayList;
+import java.util.List;
+
 public class LoginJFrame extends JFrame implements MouseListener {
 
-    static ArrayList<User> allUsers = new ArrayList<>();
-    static {
-        allUsers.add(new User("zhangsan","123"));
-        allUsers.add(new User("lisi","1234"));
-    }
+    ArrayList<User> allUsers = new ArrayList<>();
+
 
 
     JButton login = new JButton();
@@ -27,6 +27,9 @@ public class LoginJFrame extends JFrame implements MouseListener {
 
 
     public LoginJFrame() {
+
+        //加载用户信息
+        readUserInfo();
         //初始化界面
         initJFrame();
 
@@ -36,6 +39,20 @@ public class LoginJFrame extends JFrame implements MouseListener {
 
         //让当前界面显示出来
         this.setVisible(true);
+    }
+
+    private void readUserInfo() {
+        List<String> strings = FileUtil.readUtf8Lines("D:\\IntelliJ IDEA 2025.1.3\\project\\pazzlegame\\userinfo.txt");
+        for (String string : strings) {
+            String[] arr = string.split("&");
+            String[] arr1 = arr[0].split("=");
+            String[] arr2 = arr[1].split("=");
+            User user = new User(arr1[1],arr2[1]);
+            allUsers.add(user);
+
+
+        }
+
     }
 
     public void initView() {
@@ -162,6 +179,8 @@ public class LoginJFrame extends JFrame implements MouseListener {
             }
         } else if (e.getSource() == register) {
             System.out.println("点击了注册按钮");
+            this.setVisible(false);
+            new RegisterJFrame(allUsers);
         } else if (e.getSource() == rightCode) {
             System.out.println("更换验证码");
             //获取一个新的验证码
